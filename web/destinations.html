@@ -1,0 +1,92 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Destinations | Travel Bucket List</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+    <link rel="stylesheet" href="styles.css">
+    <script src="script.js" defer></script>
+</head>
+
+<body>
+
+    <!-- Navigation -->
+    <nav class="site-navigation">
+        <a href="index.html" class="site-logo">Travel Bucket List</a>
+
+        <ul>
+            <li><a href="index.html">Home</a></li>
+            <li><a href="destinations.html">Destinations</a></li>
+        </ul>
+    </nav>
+
+
+    <!-- Main Destination Content -->
+    <main class="destinations-section">
+
+        <!-- Destination List -->
+        <section id="destination-list">
+
+            <div class="destinations-heading">
+                <p class="section-label">FIND YOUR NEXT ADVENTURE</p>
+
+                <h1>Explore Destinations</h1>
+
+                <p>Discover places around the world worth visiting.</p>
+            </div>
+
+            <div id="destination-grid" class="destination-grid">
+                <p>Loading destinations...</p>
+            </div>
+
+        </section>
+
+
+        <!-- Selected Destination Details -->
+        <section id="destination-details" hidden>
+
+            <a href="destinations.html" id="back-button" class="back-button">
+                ← Back to Destinations
+            </a>
+
+            <p id="detail-status">Loading destination...</p>
+
+            <div class="details-content">
+
+                <img id="detail-image" src="" alt="">
+
+                <div class="details-info">
+
+                    <p id="detail-category" class="destination-category"></p>
+
+                    <h1 id="detail-title"></h1>
+
+                    <p id="detail-description"></p>
+
+                    <h2>Popular Attractions</h2>
+
+                    <ul id="detail-attractions"></ul>
+
+                </div>
+
+            </div>
+
+        </section>
+
+    </main>
+
+
+    <!-- Footer -->
+    <footer class="site-footer">
+        <p>Travel Bucket List | CSC 441 Final Project</p>
+    </footer>
+
+</body>
+</html>
