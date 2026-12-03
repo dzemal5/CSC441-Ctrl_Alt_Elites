@@ -6,7 +6,7 @@ import retrofit2.http.GET
 import retrofit2.http.Header
 
 interface ShowcaseApi {
-    @GET("/rest/v1/showcase_items")
+    @GET("rest/v1/destinations?select=*")
     suspend fun getShowcaseItems(
         @Header("apikey") apikey: String,
         @Header("Authorization") authorization: String,
@@ -14,8 +14,8 @@ interface ShowcaseApi {
 }
 
 object ShowcaseService {
-    const val API_KEY = "sb_publishable_G_XQi20PHDbGYQ-31mfqZw_8SnY1hW3"
-    const val BASE_URL = "https://oqgbxfwxfpxfqvkamipz.supabase.co"
+    const val API_KEY = "sb_publishable_CujIl4jtoj-b1x6VvqV6sQ__fzoTPaU"
+    const val BASE_URL = "https://gqsuykfvoxzjfhegyqcl.supabase.co/"
 
     val api: ShowcaseApi = Retrofit.Builder()
         .baseUrl(BASE_URL)

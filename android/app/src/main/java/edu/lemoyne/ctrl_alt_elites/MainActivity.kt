@@ -30,7 +30,7 @@ class MainActivity : ComponentActivity() {
                     CtrlAltElitesAppScreen(
                         showcaseState = showcaseState,
                         onRefreshShowcase = showcaseViewModel::refresh,
-                        modifier = Modifier.padding(innerPadding)
+                        modifier = Modifier.padding(innerPadding),
                     )
                 }
             }
