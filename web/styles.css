@@ -13,22 +13,20 @@
     /* Font */
     --main-font: "Poppins", Arial, sans-serif;
 
-    /* Font Sizes */
+    /* Font sizes */
     --heading-size: 48px;
     --subheading-size: 28px;
     --card-title-size: 22px;
     --body-size: 16px;
     --small-size: 13px;
 
-    /* Website Sizes */
+    /* Website sizes */
     --content-width: 1100px;
-    --navigation-padding: 18px 8%;
     --section-padding: 60px 8%;
     --card-padding: 20px;
-    --details-padding: 30px;
     --button-padding: 12px 22px;
 
-    /* Other Styling */
+    /* Other styling */
     --card-radius: 10px;
     --button-radius: 6px;
     --card-shadow: 0 3px 12px rgba(0, 0, 0, 0.08);
@@ -73,7 +71,7 @@ p {
     display: flex;
     justify-content: space-between;
     align-items: center;
-    padding: var(--navigation-padding);
+    padding: 18px 8%;
     background-color: var(--card-color);
 }
 
@@ -127,10 +125,9 @@ p {
 .explore-button,
 .destination-button {
     display: inline-block;
+    padding: var(--button-padding);
     background-color: var(--primary-color);
     color: white;
-    font-size: var(--body-size);
-    padding: var(--button-padding);
     border-radius: var(--button-radius);
     text-decoration: none;
 }
@@ -217,7 +214,7 @@ p {
 }
 
 .details-info {
-    padding: var(--details-padding);
+    padding: 30px;
 }
 
 .details-info h1 {
@@ -250,11 +247,19 @@ p {
         --heading-size: 36px;
         --subheading-size: 24px;
         --section-padding: 40px 5%;
-        --details-padding: 20px;
     }
 
     .site-navigation {
         flex-direction: column;
         gap: 15px;
+    }
+
+    .site-navigation ul {
+        flex-wrap: wrap;
+        justify-content: center;
+    }
+
+    .details-info {
+        padding: 20px;
     }
 }
