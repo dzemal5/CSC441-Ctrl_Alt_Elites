@@ -130,6 +130,9 @@ p {
     color: white;
     border-radius: var(--button-radius);
     text-decoration: none;
+    border: none;
+    cursor: pointer;
+    font: inherit;
 }
 
 .explore-button:hover,

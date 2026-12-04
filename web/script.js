@@ -1,18 +1,17 @@
 
 const destinationGrid = document.querySelector("#destination-grid");
+const destinationList = document.querySelector("#destination-list");
+const destinationDetails = document.querySelector("#destination-details");
 
 async function loadDestinations() {
-
     if (!destinationGrid) return;
 
-    destinationGrid.textContent = "Loading destinations...";
 
     try {
-
         const url = SHOWCASE_CONFIG.url + "/rest/v1/destinations?order=id.desc";
 
         const response = await fetch(url, {
-            headers: { apikey: SHOWCASE_CONFIG.key }
+            headers: { apikey: SHOWCASE_CONFIG.key },
         });
 
         if (!response.ok) throw new Error("HTTP " + response.status);
@@ -22,7 +21,6 @@ async function loadDestinations() {
         destinationGrid.replaceChildren();
 
         for (const destination of destinations) {
-
             const card = document.createElement("article");
             card.className = "destination-card";
 
@@ -33,32 +31,37 @@ async function loadDestinations() {
             const info = document.createElement("div");
             info.className = "destination-info";
 
+            const name = document.createElement("h3");
+            name.textContent = destination.name;
+
             const country = document.createElement("p");
             country.className = "destination-country";
             country.textContent = destination.country;
 
-            const name = document.createElement("h3");
-            name.textContent = destination.name;
+            const button = document.createElement("button");
+            button.className = "destination-button";
+            button.textContent = "View Details";
 
-            const description = document.createElement("p");
-            description.textContent = destination.description;
+            button.addEventListener("click", () => {
+                destinationList.hidden = true;
+                destinationDetails.hidden = false;
 
-            const button = document.createElement("a");
-            
-            
-            
+                document.querySelector("#detail-status").textContent = "";
+                document.querySelector("#detail-image").src = destination.image_url;
+                document.querySelector("#detail-image").alt = destination.name;
+                document.querySelector("#detail-category").textContent = destination.country;
+                document.querySelector("#detail-title").textContent = destination.name;
+                document.querySelector("#detail-description").textContent = destination.description;
+            });
 
-            info.append(country, name, description, button);
+            info.append(name, country, button);
             card.append(image, info);
 
             destinationGrid.appendChild(card);
         }
-
     } catch (error) {
-
         destinationGrid.textContent = "Could not load destinations.";
         console.error("Supabase error:", error);
-
     }
 }
 
