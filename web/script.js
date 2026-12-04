@@ -52,6 +52,8 @@ async function loadDestinations() {
                 document.querySelector("#detail-category").textContent = destination.country;
                 document.querySelector("#detail-title").textContent = destination.name;
                 document.querySelector("#detail-description").textContent = destination.description;
+                document.querySelector("#detail-best-time").textContent = "Best Time to Visit: " + destination.best_time;
+                document.querySelector("#detail-attractions").textContent = "Attractions: " + destination.attractions;
             });
 
             info.append(name, country, button);
