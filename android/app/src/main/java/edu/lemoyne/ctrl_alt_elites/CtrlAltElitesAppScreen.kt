@@ -2,6 +2,7 @@ package edu.lemoyne.ctrl_alt_elites
 
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -14,7 +15,9 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CircularProgressIndicator
@@ -43,32 +46,36 @@ fun CtrlAltElitesAppScreen(
     showcaseState: ShowcaseUiState = ShowcaseUiState.Loading,
     onRefreshShowcase: () -> Unit = {},
 ) {
-    var currentScreen by rememberSaveable { mutableStateOf("home") }
+    var selectedItemId by rememberSaveable { mutableStateOf<Int?>(null) }
 
-    when (currentScreen) {
-        "home" -> HomeScreen(
-            onNavigateToDestinations = { currentScreen = "destinations" },
+    val selectedDestination = (showcaseState as? ShowcaseUiState.Success)?.items?.find { it.id == selectedItemId }
+
+    if (selectedDestination != null) {
+        DestinationDetailsScreen(
+            item = selectedDestination,
+            onBack = { selectedItemId = null },
             modifier = modifier,
         )
-
-        "destinations" -> DestinationsScreen(
+    } else {
+        DestinationsListScreen(
             showcaseState = showcaseState,
             onRefreshShowcase = onRefreshShowcase,
-            onBack = { currentScreen = "home" },
+            onSelectItem = { item -> selectedItemId = item.id },
             modifier = modifier,
         )
     }
 }
 
 @Composable
-fun HomeScreen(
-    onNavigateToDestinations: () -> Unit,
+fun DestinationsListScreen(
+    showcaseState: ShowcaseUiState,
+    onRefreshShowcase: () -> Unit,
+    onSelectItem: (ShowcaseItem) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     Column(
-        horizontalAlignment = Alignment.CenterHorizontally,
         modifier = modifier
-            .fillMaxWidth()
+            .fillMaxSize()
             .padding(24.dp),
     ) {
         Text(
@@ -79,48 +86,119 @@ fun HomeScreen(
             modifier = Modifier.fillMaxWidth(),
         )
 
-        Spacer(modifier = Modifier.height(16.dp))
-
-        Text(
-            text = "YOUR NEXT ADVENTURE STARTS HERE",
-            fontSize = 18.sp,
-            fontWeight = FontWeight.Bold,
-            textAlign = TextAlign.Center,
-            modifier = Modifier.fillMaxWidth(),
-        )
-
-        Spacer(modifier = Modifier.height(16.dp))
+        Spacer(modifier = Modifier.height(4.dp))
 
         Text(
             text = "Explore Destinations",
-            fontSize = 38.sp,
-            fontWeight = FontWeight.Bold,
+            fontSize = 16.sp,
+            fontWeight = FontWeight.Medium,
             textAlign = TextAlign.Center,
+            color = MaterialTheme.colorScheme.primary,
             modifier = Modifier.fillMaxWidth(),
         )
 
         Spacer(modifier = Modifier.height(16.dp))
 
-        Text(
-            text = "Discover amazing places around the world and find your next travel adventure",
-            fontSize = 18.sp,
-            fontWeight = FontWeight.Bold,
-            textAlign = TextAlign.Center,
+        Box(
+            modifier = Modifier
+                .weight(1f)
+                .fillMaxWidth(),
+            contentAlignment = Alignment.Center,
+        ) {
+            when (showcaseState) {
+                is ShowcaseUiState.Loading -> {
+                    CircularProgressIndicator()
+                }
+
+                is ShowcaseUiState.Success -> {
+                    if (showcaseState.items.isEmpty()) {
+                        Text(
+                            text = "No destinations found.",
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    } else {
+                        LazyColumn(
+                            verticalArrangement = Arrangement.spacedBy(12.dp),
+                            modifier = Modifier.fillMaxSize(),
+                        ) {
+                            items(showcaseState.items) { item ->
+                                Card(
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .clickable { onSelectItem(item) },
+                                ) {
+                                    Row(
+                                        modifier = Modifier.padding(16.dp),
+                                        verticalAlignment = Alignment.CenterVertically,
+                                        horizontalArrangement = Arrangement.spacedBy(16.dp),
+                                    ) {
+                                        if (!item.imageUrl.isNullOrBlank()) {
+                                            AsyncImage(
+                                                model = item.imageUrl,
+                                                contentDescription = item.name ?: "Destination Image",
+                                                contentScale = ContentScale.Crop,
+                                                modifier = Modifier
+                                                    .size(70.dp)
+                                                    .clip(RoundedCornerShape(8.dp)),
+                                            )
+                                        } else {
+                                            Image(
+                                                painter = painterResource(id = R.drawable.ic_launcher_foreground),
+                                                contentDescription = item.name ?: "Destination Image",
+                                                contentScale = ContentScale.Crop,
+                                                modifier = Modifier
+                                                    .size(70.dp)
+                                                    .clip(RoundedCornerShape(8.dp)),
+                                            )
+                                        }
+
+                                        Column(
+                                            modifier = Modifier.weight(1f),
+                                        ) {
+                                            Text(
+                                                text = item.name ?: "Untitled Destination",
+                                                fontSize = 18.sp,
+                                                fontWeight = FontWeight.Bold,
+                                            )
+                                            item.country?.let { country ->
+                                                Text(
+                                                    text = country,
+                                                    fontSize = 13.sp,
+                                                    color = MaterialTheme.colorScheme.primary,
+                                                )
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+
+                is ShowcaseUiState.Error -> {
+                    Text(
+                        text = showcaseState.message,
+                        color = MaterialTheme.colorScheme.error,
+                        textAlign = TextAlign.Center,
+                    )
+                }
+            }
+        }
+
+        Spacer(modifier = Modifier.height(16.dp))
+
+        Button(
+            onClick = onRefreshShowcase,
             modifier = Modifier.fillMaxWidth(),
-        )
-
-        Spacer(modifier = Modifier.height(24.dp))
-
-        Button(onClick = onNavigateToDestinations) {
-            Text(text = "Go to Destinations")
+        ) {
+            Text(text = "Refresh Destinations")
         }
     }
 }
 
 @Composable
-fun DestinationsScreen(
-    showcaseState: ShowcaseUiState,
-    onRefreshShowcase: () -> Unit,
+fun DestinationDetailsScreen(
+    item: ShowcaseItem,
     onBack: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -129,120 +207,91 @@ fun DestinationsScreen(
     Column(
         modifier = modifier
             .fillMaxSize()
-            .padding(24.dp),
+            .padding(24.dp)
+            .verticalScroll(rememberScrollState()),
     ) {
         TextButton(onClick = onBack) {
-            Text(text = "Back")
+            Text(text = "← Back to Destinations")
         }
 
         Spacer(modifier = Modifier.height(8.dp))
 
+        if (!item.imageUrl.isNullOrBlank()) {
+            AsyncImage(
+                model = item.imageUrl,
+                contentDescription = item.name ?: "Destination Image",
+                contentScale = ContentScale.Crop,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(220.dp)
+                    .clip(RoundedCornerShape(12.dp)),
+            )
+            Spacer(modifier = Modifier.height(16.dp))
+        }
+
         Text(
-            text = "Destinations",
+            text = item.name ?: "Untitled Destination",
             fontSize = 28.sp,
             fontWeight = FontWeight.Bold,
         )
 
+        item.country?.let { country ->
+            Spacer(modifier = Modifier.height(4.dp))
+            Text(
+                text = "Country: $country",
+                fontSize = 16.sp,
+                fontWeight = FontWeight.Medium,
+                color = MaterialTheme.colorScheme.primary,
+            )
+        }
+
         Spacer(modifier = Modifier.height(16.dp))
 
-        when (showcaseState) {
-            is ShowcaseUiState.Loading -> {
-                Box(
-                    modifier = Modifier.fillMaxSize(),
-                    contentAlignment = Alignment.Center,
-                ) {
-                    CircularProgressIndicator()
-                }
-            }
+        Text(
+            text = "About this Destination",
+            fontSize = 18.sp,
+            fontWeight = FontWeight.SemiBold,
+        )
 
-            is ShowcaseUiState.Success -> {
-                if (showcaseState.items.isEmpty()) {
-                    Text(
-                        text = "No destinations found.",
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                } else {
-                    LazyColumn(
-                        verticalArrangement = Arrangement.spacedBy(12.dp),
-                        modifier = Modifier.fillMaxSize(),
-                    ) {
-                        items(showcaseState.items) { item ->
-                            Card(
-                                modifier = Modifier.fillMaxWidth(),
-                            ) {
-                                Row(
-                                    modifier = Modifier.padding(16.dp),
-                                    verticalAlignment = Alignment.CenterVertically,
-                                    horizontalArrangement = Arrangement.spacedBy(16.dp),
-                                ) {
-                                    if (!item.imageUrl.isNullOrBlank()) {
-                                        AsyncImage(
-                                            model = item.imageUrl,
-                                            contentDescription = item.name ?: "Destination Image",
-                                            contentScale = ContentScale.Crop,
-                                            modifier = Modifier
-                                                .size(80.dp)
-                                                .clip(RoundedCornerShape(8.dp)),
-                                        )
-                                    } else {
-                                        Image(
-                                            painter = painterResource(id = R.drawable.ic_launcher_foreground),
-                                            contentDescription = item.name ?: "Destination Image",
-                                            contentScale = ContentScale.Crop,
-                                            modifier = Modifier
-                                                .size(80.dp)
-                                                .clip(RoundedCornerShape(8.dp)),
-                                        )
-                                    }
+        Spacer(modifier = Modifier.height(6.dp))
 
-                                    Column(
-                                        modifier = Modifier.weight(1f),
-                                    ) {
-                                        Text(
-                                            text = item.name ?: "Untitled Destination",
-                                            fontSize = 18.sp,
-                                            fontWeight = FontWeight.Bold,
-                                        )
-                                        item.country?.let { country ->
-                                            Text(
-                                                text = country,
-                                                fontSize = 12.sp,
-                                                color = MaterialTheme.colorScheme.primary,
-                                            )
-                                        }
-                                        Spacer(modifier = Modifier.height(4.dp))
-                                        item.description?.let { desc ->
-                                            Text(
-                                                text = desc,
-                                                fontSize = 14.sp,
-                                            )
-                                        }
-                                    }
-                                }
-                            }
-                        }
-                    }
-                }
-            }
+        Text(
+            text = item.description ?: "No description provided.",
+            fontSize = 15.sp,
+            lineHeight = 22.sp,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
 
-            is ShowcaseUiState.Error -> {
-                Column(
-                    horizontalAlignment = Alignment.CenterHorizontally,
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(top = 16.dp),
-                ) {
-                    Text(
-                        text = showcaseState.message,
-                        color = MaterialTheme.colorScheme.error,
-                        textAlign = TextAlign.Center,
-                    )
-                    Spacer(modifier = Modifier.height(8.dp))
-                    Button(onClick = onRefreshShowcase) {
-                        Text("Retry")
-                    }
-                }
-            }
+        item.bestTime?.let { bestTime ->
+            Spacer(modifier = Modifier.height(16.dp))
+            Text(
+                text = "Best Time to Visit",
+                fontSize = 18.sp,
+                fontWeight = FontWeight.SemiBold,
+            )
+            Spacer(modifier = Modifier.height(6.dp))
+            Text(
+                text = bestTime,
+                fontSize = 15.sp,
+                lineHeight = 22.sp,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+
+        item.attractions?.let { attractions ->
+            Spacer(modifier = Modifier.height(16.dp))
+            Text(
+                text = "Top Attractions",
+                fontSize = 18.sp,
+                fontWeight = FontWeight.SemiBold,
+            )
+            Spacer(modifier = Modifier.height(6.dp))
+            Text(
+                text = attractions,
+                fontSize = 15.sp,
+                lineHeight = 22.sp,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
         }
     }
 }
